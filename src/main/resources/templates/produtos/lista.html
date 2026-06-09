@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="page-header">
+        <h1>Produtos</h1>
+        <span class="page-subtitle" th:text="${produtos.totalElements} + ' produtos encontrados'">0 produtos</span>
+    </div>
+
+    <!-- Filtros -->
+    <form th:action="@{/produtos}" method="get" class="filtros">
+        <input type="text" name="query" th:value="${query}"
+               placeholder="Pesquisar por nome ou SKU..." class="input input--search">
+        <select name="fornecedor" class="select">
+            <option value="">Todos os fornecedores</option>
+            <option th:each="f : ${fornecedores}" th:value="${f}" th:text="${f}"
+                    th:selected="${f.name() == fornecedor}">-</option>
+        </select>
+        <select name="status" class="select">
+            <option value="">Todos os estados</option>
+            <option th:each="s : ${estados}" th:value="${s}" th:text="${s}"
+                    th:selected="${s.name() == status}">-</option>
+        </select>
+        <button type="submit" class="btn btn--primary">Filtrar</button>
+    </form>
+
+    <!-- Tabela -->
+    <table class="table">
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Nome</th>
+                <th>Fornecedor</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${produtos.content}">
+                <td class="mono" th:text="${p.sku}">-</td>
+                <td th:text="${p.nome}">-</td>
+                <td>
+                    <span class="badge" th:text="${p.fornecedor}">-</span>
+                </td>
+                <td th:text="${p.categoria}">-</td>
+                <td th:text="${p.precoVenda != null ? '€' + p.precoVenda : '-'}">-</td>
+                <td>
+                    <span th:classappend="${p.stock > 0} ? 'text-green' : 'text-red'"
+                          th:text="${p.stock}">0</span>
+                </td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${p.status.name() == 'IMPORTADO'} ? 'badge--green' :
+                                         (${p.status.name() == 'ERRO'} ? 'badge--red' : 'badge--gray')"
+                          th:text="${p.status}">-</span>
+                </td>
+                <td>
+                    <a th:href="@{/produtos/{id}(id=${p.id})}" class="btn btn--sm">Ver</a>
+                </td>
+            </tr>
+            <tr th:if="${produtos.isEmpty()}">
+                <td colspan="8" class="empty">Nenhum produto encontrado</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Paginação -->
+    <div class="paginacao" th:if="${produtos.totalPages > 1}">
+        <a th:href="@{/produtos(query=${query},fornecedor=${fornecedor},status=${status},page=${produtos.number - 1})}"
+           th:class="${produtos.first} ? 'btn btn--sm disabled' : 'btn btn--sm'">← Anterior</a>
+        <span th:text="'Página ' + ${produtos.number + 1} + ' de ' + ${produtos.totalPages}">1 de 1</span>
+        <a th:href="@{/produtos(query=${query},fornecedor=${fornecedor},status=${status},page=${produtos.number + 1})}"
+           th:class="${produtos.last} ? 'btn btn--sm disabled' : 'btn btn--sm'">Próxima →</a>
+    </div>
+
+</div>
+</body>
+</html>

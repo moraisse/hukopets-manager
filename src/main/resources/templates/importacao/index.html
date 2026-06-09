@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="page-header">
+        <h1>Importação de Produtos</h1>
+        <span class="page-subtitle">Importa produtos dos fornecedores para o Shopify</span>
+    </div>
+
+    <!-- Hofman -->
+    <div class="section">
+        <div class="section-header">
+            <h2>Hofman Animal Care</h2>
+            <span class="badge badge--green">Configurado</span>
+        </div>
+
+        <div class="import-config">
+            <div class="form-group">
+                <label>Número de páginas (100 produtos/página)</label>
+                <input type="number" id="hofmanPaginas" value="1" min="1" max="48" class="input input--sm">
+                <span class="hint">Deixa 0 para importar todas as páginas (~4800 produtos)</span>
+            </div>
+            <button class="btn btn--primary" onclick="iniciarImportacao('hofman')" id="btnHofman">
+                ⬇️ Iniciar Importação
+            </button>
+        </div>
+
+        <!-- Progresso -->
+        <div class="progresso-box" id="progressoBox" style="display:none">
+            <div class="progresso-header">
+                <span id="progressoMensagem">A processar...</span>
+                <span id="progressoContador">0 / 0</span>
+            </div>
+            <div class="progresso-bar">
+                <div class="progresso-fill" id="progressoFill" style="width:0%"></div>
+            </div>
+            <div class="progresso-stats">
+                <span class="stat-ok">✅ <span id="pOk">0</span> importados</span>
+                <span class="stat-err">❌ <span id="pErr">0</span> erros</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BigBuy (em breve) -->
+    <div class="section section--disabled">
+        <div class="section-header">
+            <h2>BigBuy</h2>
+            <span class="badge badge--amber">Em breve</span>
+        </div>
+        <p class="muted">A integração BigBuy está em desenvolvimento.</p>
+    </div>
+
+</div>
+
+<script>
+let progressoInterval = null;
+
+async function iniciarImportacao(fornecedor) {
+    const paginas = document.getElementById('hofmanPaginas').value;
+    const btn = document.getElementById('btnHofman');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ A importar...';
+    document.getElementById('progressoBox').style.display = 'block';
+
+    try {
+        await fetch('/importacao/hofman/iniciar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'paginas=' + paginas
+        });
+
+        // Polling do progresso a cada 2 segundos
+        progressoInterval = setInterval(atualizarProgresso, 2000);
+        atualizarProgresso();
+    } catch (e) {
+        alert('Erro ao iniciar importação: ' + e.message);
+        btn.disabled = false;
+        btn.textContent = '⬇️ Iniciar Importação';
+    }
+}
+
+async function atualizarProgresso() {
+    try {
+        const resp = await fetch('/importacao/progresso');
+        const data = await resp.json();
+
+        if (data.estado === 'inativo') return;
+
+        const total       = data.total || 0;
+        const processados = data.processados || 0;
+        const pct         = total > 0 ? Math.round(processados / total * 100) : 0;
+
+        document.getElementById('progressoMensagem').textContent = data.mensagem || '';
+        document.getElementById('progressoContador').textContent = processados + ' / ' + total;
+        document.getElementById('progressoFill').style.width = pct + '%';
+        document.getElementById('pOk').textContent  = data.importados || 0;
+        document.getElementById('pErr').textContent = data.erros || 0;
+
+        if (data.mensagem && (data.mensagem.startsWith('Concluído') || data.mensagem.startsWith('Erro'))) {
+            clearInterval(progressoInterval);
+            document.getElementById('btnHofman').disabled = false;
+            document.getElementById('btnHofman').textContent = '⬇️ Iniciar Importação';
+        }
+    } catch (e) {
+        console.error('Erro ao obter progresso', e);
+    }
+}
+</script>
+</body>
+</html>

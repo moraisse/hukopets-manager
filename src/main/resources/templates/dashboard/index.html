@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="page-header">
+        <h1>Dashboard</h1>
+        <span class="page-subtitle">Visão geral da loja Hukopets</span>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${totalProdutos}">0</span>
+                <span class="stat-label">Total produtos</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card--green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${totalImportados}">0</span>
+                <span class="stat-label">Importados</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card--blue">
+            <div class="stat-icon">🏪</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${shopifyStats['totalProdutos']}">0</span>
+                <span class="stat-label">Na loja Shopify</span>
+            </div>
+        </div>
+        <div class="stat-card stat-card--amber">
+            <div class="stat-icon">📈</div>
+            <div class="stat-info">
+                <span class="stat-value" th:text="${totalComStock}">0</span>
+                <span class="stat-label">Com stock</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fornecedores -->
+    <div class="section">
+        <h2>Fornecedores</h2>
+        <div class="fornecedores-grid">
+            <div class="fornecedor-card">
+                <div class="fornecedor-name">Hofman</div>
+                <div class="fornecedor-count" th:text="${totalHofman}">0</div>
+                <a th:href="@{/importacao}" class="btn btn--sm">Importar</a>
+            </div>
+            <div class="fornecedor-card">
+                <div class="fornecedor-name">BigBuy</div>
+                <div class="fornecedor-count" th:text="${totalBigbuy}">0</div>
+                <a th:href="@{/importacao}" class="btn btn--sm">Importar</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimas importações -->
+    <div class="section">
+        <h2>Últimas importações</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Fornecedor</th>
+                    <th>Encontrados</th>
+                    <th>Importados</th>
+                    <th>Erros</th>
+                    <th>Estado</th>
+                    <th>Data</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${ultimasImportacoes}">
+                    <td th:text="${log.fornecedor}">-</td>
+                    <td th:text="${log.totalEncontrados}">0</td>
+                    <td th:text="${log.totalImportados}">0</td>
+                    <td th:text="${log.totalErros}">0</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${log.estado.name() == 'CONCLUIDO'} ? 'badge--green' :
+                                             (${log.estado.name() == 'ERRO'} ? 'badge--red' : 'badge--amber')"
+                              th:text="${log.estado}">-</span>
+                    </td>
+                    <td th:text="${#temporals.format(log.inicio, 'dd/MM/yyyy HH:mm')}">-</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(ultimasImportacoes)}">
+                    <td colspan="6" class="empty">Nenhuma importação ainda</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

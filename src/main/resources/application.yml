@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: hukopets-manager
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:hukopets}
+    username: ${DB_USER:hukopets}
+    password: ${DB_PASS:hukopets}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+
+server:
+  port: ${PORT:8080}
+
+# Fornecedores
+hofman:
+  api:
+    key: ${HOFMAN_API_KEY:CHANGE_ME}
+    base-url: https://api-prod.hofmananimalcare.nl
+    locale: en
+    per-page: 100
+
+bigbuy:
+  api:
+    key: ${BIGBUY_API_KEY:CHANGE_ME}
+    base-url: https://api.bigbuy.eu/rest
+    lang: pt
+
+shopify:
+  store: ${SHOPIFY_STORE:CHANGE_ME}
+  token: ${SHOPIFY_TOKEN:CHANGE_ME}
+  api-version: 2024-10
+
+translate:
+  base-url: https://translate.googleapis.com/translate_a/single
+  source-lang: en
+  target-lang: pt-PT
+
+# Scheduler
+scheduler:
+  sync:
+    cron: "0 0 2 * * *"   # todos os dias às 2h
+    enabled: false
